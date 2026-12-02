@@ -12,13 +12,13 @@
       "packages/*"
     ],
     "catalog": {
-      "dotenv": "^17.3.1",
-      "zod": "^4.3.6",
-      "typescript": "^7.0.2",
-      "@types/bun": "^1.3.9",
-      "better-auth": "^1.4.18",
-      "@prisma/client": "^7.4.0",
-      "@polar-sh/better-auth": "^1.8.1"
+      "dotenv": "17.4.2",
+      "zod": "4.6.7",
+      "typescript": "7.0.2",
+      "@types/bun": "1.4.3",
+      "better-auth": "1.7.28",
+      "@prisma/client": "7.10.1",
+      "@polar-sh/better-auth": "1.8.4"
     }
   },
   "type": "module",
@@ -46,10 +46,10 @@
     "test:e2e:provision": "bun --env-file=tests/env/.env tests/setup/provision-users.ts",
     "test:e2e:reset": "bun --env-file=tests/env/.env tests/setup/reset-test-state.ts",
     "test:e2e:setup": "bun --env-file=tests/env/.env ./node_modules/.bin/playwright test --project=setup",
-    "test:e2e:integration": "bun --env-file=tests/env/.env test tests/integration/ecommerce.real-db.test.ts",
+    "test:e2e:integration": "bun --env-file=tests/env/.env test --isolate tests/integration/ecommerce.real-db.test.ts tests/integration/auth.real-db.test.ts",
     "test:e2e": "bun --env-file=tests/env/.env ./node_modules/.bin/playwright test",
     "test:e2e:auth": "bun --env-file=tests/env/.env ./node_modules/.bin/playwright test --project=chromium --grep @auth",
-    "test:ecommerce:coverage": "bun --cwd apps/server test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=../../tests/artifacts/coverage ./tests",
+    "test:ecommerce:coverage": "bun --cwd apps/server test --isolate --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=../../tests/artifacts/coverage ./tests",
     "test:security:secrets": "bun tests/security/scan-secrets.ts",
     "e2e": "DISPLAY=${DISPLAY:-:1} E2E_MANAGED_SERVER=true bun --env-file=tests/env/.env ./node_modules/.bin/playwright test",
     "tutorial:record": "bun --env-file=tests/env/.env tutorial/shared/cli.ts record",
@@ -66,24 +66,28 @@
     "tutorial:check": "bun tutorial/shared/validate.ts",
     "tutorial:uploads:status": "bun tutorial/shared/upload-ledger.ts",
     "tutorial:uploads:batch": "bun tutorial/shared/upload-batch.ts",
-    "tutorial:guides:sync": "bun tutorial/shared/sync-guide.ts"
+    "tutorial:guides:sync": "bun tutorial/shared/sync-guide.ts",
+    "test:security:dependencies": "bun audit"
   },
   "dependencies": {
     "@env": "workspace:*",
-    "@t3-oss/env-core": "^0.13.10",
-    "dotenv": "^17.3.1",
-    "nodemailer": "^10.0.6",
-    "zod": "^4.3.6"
+    "@t3-oss/env-core": "0.13.11",
+    "dotenv": "17.4.2",
+    "nodemailer": "10.6.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@config": "workspace:*",
-    "@playwright/test": "^1.58.2",
-    "@types/bun": "^1.3.9",
-    "turbo": "^2.9.7",
-    "typescript": "^7.0.2"
+    "@playwright/test": "1.65.1",
+    "@types/bun": "1.4.3",
+    "turbo": "2.11.13",
+    "typescript": "7.0.2"
   },
-  "packageManager": "bun@1.3.3",
+  "packageManager": "bun@1.4.3",
   "overrides": {
-    "next": "16.3.6"
+    "next": "16.4.6",
+    "cross-spawn": "7.1.0",
+    "effect": "3.22.1",
+    "minimatch": "11.0.8"
   }
 }

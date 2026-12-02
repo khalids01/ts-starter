@@ -101,8 +101,10 @@ function AccountPage() {
   };
 
   const disconnectProvider = async (provider: Provider) => {
+    const account = accounts.find((account) => account.providerId === provider);
+    if (!account) return toast.error("Connected account could not be found");
     setBusy(provider);
-    const { error } = await authClient.unlinkAccount({ providerId: provider });
+    const { error } = await authClient.unlinkAccount({ accountId: account.id });
     setBusy(null);
     if (error) return toast.error(error.message || `Could not disconnect ${provider}`);
     await loadAccounts();

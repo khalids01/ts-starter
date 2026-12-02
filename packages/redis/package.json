@@ -8,10 +8,10 @@
   },
   "dependencies": {
     "@env": "workspace:*",
-    "ioredis": "^5.9.2"
+    "ioredis": "5.11.1"
   },
   "devDependencies": {
     "@config": "workspace:*",
-    "typescript": "^7.0.2"
+    "typescript": "7.0.2"
   }
 }

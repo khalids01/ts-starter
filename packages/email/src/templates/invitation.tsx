@@ -10,7 +10,7 @@ import {
   Section,
   Tailwind,
   Text,
-} from "@react-email/components";
+} from "react-email";
 import { siteConfig } from "@config";
 
 import { renderEmailTemplate } from "../render.server";

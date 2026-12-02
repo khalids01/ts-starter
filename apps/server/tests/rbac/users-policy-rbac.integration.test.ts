@@ -39,6 +39,7 @@ const updateMock = mock(async () => ({
 }));
 
 mock.module("@db/server", () => ({
+  revokeAllUserSessions: mock(async () => undefined),
   default: {
     user: {
       findUnique: findUniqueMock,

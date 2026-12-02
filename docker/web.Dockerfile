@@ -1,9 +1,9 @@
 # Preserve workspace source and dependencies: SSR output has external imports.
-FROM oven/bun:1.3.3 AS build
+FROM oven/bun:1.4.3 AS build
 WORKDIR /app
 COPY . .
 # Runtime loads workspace source directly; expose workspace dependencies at root.
-RUN bun install --frozen-lockfile --linker hoisted
+RUN bun install --frozen-lockfile --ignore-scripts --linker hoisted
 ARG BRAND
 ARG VITE_SERVER_URL
 ARG VITE_ENABLE_POLAR=false
@@ -15,7 +15,7 @@ ENV BRAND=$BRAND VITE_SERVER_URL=$VITE_SERVER_URL \
     AUTH_SESSION_COOKIE_NAME=$AUTH_SESSION_COOKIE_NAME
 RUN bun run --cwd apps/web build
 
-FROM oven/bun:1.3.3 AS runtime
+FROM oven/bun:1.4.3 AS runtime
 WORKDIR /app
 COPY --from=build --chown=bun:bun /app /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3001

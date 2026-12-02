@@ -11,7 +11,7 @@
   "dependencies": {
     "@config": "workspace:*",
     "zod": "catalog:",
-    "@t3-oss/env-core": "^0.13.10",
+    "@t3-oss/env-core": "0.13.11",
     "dotenv": "catalog:"
   },
   "devDependencies": {

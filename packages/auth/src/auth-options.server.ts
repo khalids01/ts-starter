@@ -24,10 +24,11 @@ import { polarCustomersForBillingUsers } from "./lib/polar-customers.server";
 function getUserIdFromPolarSubscription(
   subscription: WebhookSubscriptionCreatedPayload["data"],
 ): string | null {
-  return subscription.customer.externalId;
+  return subscription.customer.externalId ?? null;
 }
 
 export const authOptions = {
+  baseURL: env.BETTER_AUTH_URL,
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),

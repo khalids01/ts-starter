@@ -15,19 +15,19 @@
   "scripts": {},
   "devDependencies": {
     "@config": "workspace:*",
-    "@types/nodemailer": "^8.0.0",
-    "typescript": "^7.0.2"
+    "@types/nodemailer": "8.0.2",
+    "typescript": "7.0.2"
   },
   "dependencies": {
     "@db": "workspace:*",
     "@rbac": "workspace:*",
     "@email": "workspace:*",
     "@env": "workspace:*",
-    "@polar-sh/better-auth": "^1.8.1",
-    "@polar-sh/sdk": "^0.43.1",
-    "better-auth": "^1.4.18",
-    "dotenv": "^17.3.1",
-    "nodemailer": "^10.0.6",
-    "zod": "^4.3.6"
+    "@polar-sh/better-auth": "1.8.4",
+    "@polar-sh/sdk": "0.47.1",
+    "better-auth": "1.7.28",
+    "dotenv": "17.4.2",
+    "nodemailer": "10.6.1",
+    "zod": "4.6.7"
   }
 }
