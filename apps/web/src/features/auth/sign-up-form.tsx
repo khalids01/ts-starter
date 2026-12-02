@@ -87,7 +87,7 @@ export default function SignUpForm({
         !methods.includes("password")
       ) {
         return toast.error(
-          "This account uses OAuth or Magic Link. Sign in with that method, then add a password from Account settings."
+          "This account uses OAuth, Email code, or Magic Link. Sign in with that method, then add a password from Account settings."
         );
       }
       return toast.error(signupError.message || "Could not create account");

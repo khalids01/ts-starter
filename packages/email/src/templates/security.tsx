@@ -49,16 +49,16 @@ function SecurityLinkEmail({
   );
 }
 
-function TwoFactorCodeEmail({ otp }: { otp: string }) {
+function SecurityCodeEmail({ otp, signIn = false }: { otp: string; signIn?: boolean }) {
   return (
     <Html>
       <Head />
-      <Preview>Your TS Starter verification code</Preview>
+      <Preview>{signIn ? "Your TS Starter sign-in code" : "Your TS Starter verification code"}</Preview>
       <Tailwind>
         <Body className="m-0 bg-gray-100 p-0 text-gray-800">
           <Container className="my-10 rounded-lg border border-gray-200 bg-white px-10 py-10 text-center">
             <Text className="m-0 mb-6 text-2xl font-bold text-black">TS Starter</Text>
-            <Text className="text-base">Enter this code to complete verification:</Text>
+            <Text className="text-base">{signIn ? "Enter this code to sign in to your account:" : "Enter this code to complete verification:"}</Text>
             <Text className="my-6 text-4xl font-bold tracking-[0.35em] text-black">{otp}</Text>
             <Text className="text-xs text-gray-500">The code expires in 5 minutes. If you did not request it, you can ignore this email.</Text>
           </Container>
@@ -91,4 +91,7 @@ export const passwordResetEmailTemplate = async (url: string) =>
   );
 
 export const twoFactorCodeEmailTemplate = async (otp: string) =>
-  renderEmailTemplate(<TwoFactorCodeEmail otp={otp} />);
+  renderEmailTemplate(<SecurityCodeEmail otp={otp} />);
+
+export const signInCodeEmailTemplate = async (otp: string) =>
+  renderEmailTemplate(<SecurityCodeEmail otp={otp} signIn />);

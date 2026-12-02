@@ -2,7 +2,7 @@ import prisma from "./client.server";
 
 const AUTH_SETTINGS_ID = "default";
 
-export type AuthMethod = "github" | "google" | "discord" | "magic-link" | "password";
+export type AuthMethod = "github" | "google" | "discord" | "magic-link" | "email-otp" | "password";
 
 export type AuthSettingsInput = {
   passwordSignInEnabled: boolean;
@@ -13,6 +13,7 @@ export type AuthSettingsInput = {
   googleSignUpEnabled: boolean;
   discordSignInEnabled: boolean;
   discordSignUpEnabled: boolean;
+  emailOtpSignInEnabled: boolean;
   magicLinkSignInEnabled: boolean;
   magicLinkSignUpEnabled: boolean;
 };
@@ -26,6 +27,7 @@ const defaults: AuthSettingsInput = {
   googleSignUpEnabled: true,
   discordSignInEnabled: true,
   discordSignUpEnabled: true,
+  emailOtpSignInEnabled: true,
   magicLinkSignInEnabled: true,
   magicLinkSignUpEnabled: true,
 };

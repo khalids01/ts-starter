@@ -9,6 +9,8 @@ function resolveAuthMethod(context: { path?: string; params?: { id?: string } })
     }
   }
 
+  if (context.path === "/sign-in/email-otp") return "email-otp";
+
   if (context.path === "/sign-in/email") {
     return "password";
   }

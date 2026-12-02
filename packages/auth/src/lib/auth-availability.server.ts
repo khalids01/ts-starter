@@ -6,6 +6,7 @@ type AuthRequestBody = {
   provider?: string;
   requestSignUp?: boolean;
   name?: string;
+  type?: string;
 };
 
 const guardedPaths = new Set([
@@ -13,6 +14,8 @@ const guardedPaths = new Set([
   "/link-social",
   "/sign-in/magic-link",
   "/sign-in/email",
+  "/sign-in/email-otp",
+  "/forget-password/email-otp",
   "/sign-up/email",
   "/request-password-reset",
   "/reset-password",
@@ -41,11 +44,22 @@ export function authAvailability(): BetterAuthPlugin {
     id: "auth-availability",
     hooks: {
       before: [{
-        matcher: (context) => Boolean(context.path && guardedPaths.has(context.path)),
+        matcher: (context) => Boolean(context.path && (guardedPaths.has(context.path) || context.path.startsWith("/email-otp/"))),
         handler: createAuthMiddleware(async (context) => {
-          const body = context.body as AuthRequestBody;
+          const body = (context.body ?? {}) as AuthRequestBody;
           const isSignUp = context.path === "/sign-up/email" || body.requestSignUp === true || Boolean(body.name);
           const settings = await getAuthSettings();
+
+          if (context.path === "/sign-in/email-otp" || context.path?.startsWith("/email-otp/") || context.path === "/forget-password/email-otp") {
+            const isSend = context.path === "/email-otp/send-verification-otp" && body.type === "sign-in";
+            const isSignIn = context.path === "/sign-in/email-otp";
+            if (!isSend && !isSignIn) {
+              throw new APIError("FORBIDDEN", { message: "Only email OTP sign-in is enabled" });
+            }
+            if (!settings.emailOtpSignInEnabled) {
+              throw new APIError("FORBIDDEN", { message: "Email code sign-in is currently disabled" });
+            }
+          }
 
           const provider = body.provider as keyof typeof socialProviderSettings;
           const providerSettings = socialProviderSettings[provider];
@@ -91,7 +105,7 @@ export function authAvailability(): BetterAuthPlugin {
 
             if (!credential) {
               throw new APIError("BAD_REQUEST", {
-                message: "This account does not have password login. Sign in with OAuth or Magic Link, then add a password from Account settings.",
+                message: "This account does not have password login. Sign in with OAuth, Email code, or Magic Link, then add a password from Account settings.",
               });
             }
           }

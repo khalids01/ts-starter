@@ -14,6 +14,7 @@ import {
   useLastAuthMethod,
   usePublicAuthSettings,
 } from "./auth-methods";
+import { EmailCodeSignInForm } from "./email-code-sign-in-form";
 import { SocialAuthButtons } from "./social-auth-buttons";
 
 type SignInFormProps = {
@@ -44,6 +45,7 @@ const methodLabels: Record<string, string> = {
   google: "Google",
   discord: "Discord",
   "magic-link": "Magic Link",
+  "email-otp": "Email code",
 };
 
 export default function SignInForm({
@@ -59,21 +61,25 @@ export default function SignInForm({
   const [magicEmail, setMagicEmail] = useState("");
   const [isPasswordPending, setIsPasswordPending] = useState(false);
   const [isMagicPending, setIsMagicPending] = useState(false);
-  const [activeMethod, setActiveMethod] = useState<"password" | "magic-link">(
+  const [activeMethod, setActiveMethod] = useState<"password" | "magic-link" | "email-otp">(
     "password"
   );
   const oauthErrorMessage = getOAuthErrorMessage(error, errorDescription);
 
+  const emailMethods = [
+    { id: "password" as const, label: "Password", enabled: settings.passwordSignInEnabled },
+    { id: "email-otp" as const, label: "Email code", enabled: settings.emailOtpSignInEnabled },
+    { id: "magic-link" as const, label: "Magic Link", enabled: settings.magicLinkSignInEnabled },
+  ].filter((method) => method.enabled);
+
   useEffect(() => {
-    if (lastAuthMethod === "magic-link" && settings.magicLinkSignInEnabled) {
-      setActiveMethod("magic-link");
-    } else if (
-      !settings.passwordSignInEnabled &&
-      settings.magicLinkSignInEnabled
-    ) {
-      setActiveMethod("magic-link");
+    const enabled = emailMethods.map(({ id }) => id);
+    if (lastAuthMethod && enabled.some((id) => id === lastAuthMethod)) {
+      setActiveMethod(lastAuthMethod as "password" | "magic-link" | "email-otp");
+    } else {
+      setActiveMethod((current) => enabled.includes(current) ? current : enabled[0] ?? "password");
     }
-  }, [lastAuthMethod, settings]);
+  }, [lastAuthMethod, settings.passwordSignInEnabled, settings.emailOtpSignInEnabled, settings.magicLinkSignInEnabled]);
 
   const handlePasswordSignIn = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -118,7 +124,7 @@ export default function SignInForm({
         .join(", ");
       toast.error(
         `This account uses ${
-          labels || "OAuth or Magic Link"
+          labels || "OAuth, Email code, or Magic Link"
         }. Sign in that way, then add a password from Account settings.`
       );
     } else {
@@ -172,34 +178,17 @@ export default function SignInForm({
         </div>
       ) : null}
 
-      {settings.passwordSignInEnabled && settings.magicLinkSignInEnabled ? (
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted/70 p-1">
-          <button
-            type="button"
-            onClick={() => setActiveMethod("password")}
-            className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-              activeMethod === "password"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Password
-            <LastUsedBadge visible={lastAuthMethod === "password"} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveMethod("magic-link")}
-            className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-              activeMethod === "magic-link"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Magic Link
-            <LastUsedBadge visible={lastAuthMethod === "magic-link"} />
-          </button>
+      {emailMethods.length > 1 ? (
+        <div className={`grid gap-1 rounded-xl bg-muted/70 p-1 ${emailMethods.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+          {emailMethods.map((method) => (
+            <button key={method.id} type="button" aria-pressed={activeMethod === method.id} onClick={() => setActiveMethod(method.id)} className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${activeMethod === method.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+              {method.label}<LastUsedBadge visible={lastAuthMethod === method.id} />
+            </button>
+          ))}
         </div>
       ) : null}
+
+      {settings.emailOtpSignInEnabled && activeMethod === "email-otp" ? <EmailCodeSignInForm returnTo={returnTo} /> : null}
 
       {settings.passwordSignInEnabled && activeMethod === "password" ? (
         <section className="space-y-5">
@@ -302,6 +291,7 @@ export default function SignInForm({
       ) : null}
       {!settings.passwordSignInEnabled &&
       !settings.magicLinkSignInEnabled &&
+      !settings.emailOtpSignInEnabled &&
       !hasSocialMethod ? (
         <p className="text-center text-sm text-muted-foreground">
           Sign-in is currently unavailable.

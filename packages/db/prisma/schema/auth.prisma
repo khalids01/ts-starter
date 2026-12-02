@@ -146,6 +146,7 @@ model AuthSettings {
   googleSignUpEnabled    Boolean  @default(true)
   discordSignInEnabled   Boolean  @default(true)
   discordSignUpEnabled   Boolean  @default(true)
+  emailOtpSignInEnabled  Boolean  @default(true)
   magicLinkSignInEnabled Boolean  @default(true)
   magicLinkSignUpEnabled Boolean  @default(true)
   updatedAt              DateTime @updatedAt

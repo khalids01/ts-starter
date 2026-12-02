@@ -29,6 +29,7 @@ mock.module("@db/server", () => ({
     googleSignUpEnabled: true,
     discordSignInEnabled: true,
     discordSignUpEnabled: true,
+    emailOtpSignInEnabled: true,
     magicLinkSignInEnabled: true,
     magicLinkSignUpEnabled: true,
   })),
@@ -63,6 +64,7 @@ describe("authController", () => {
     expect(await response.json()).toEqual({
       passwordSignInEnabled: true,
       passwordSignUpEnabled: true,
+      emailOtpSignInEnabled: true,
       magicLinkSignInEnabled: true,
       magicLinkSignUpEnabled: true,
       githubSignInEnabled: true,

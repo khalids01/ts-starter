@@ -33,6 +33,7 @@ export const authController = new Elysia({ prefix: "/auth" })
     return {
       passwordSignInEnabled: settings.passwordSignInEnabled,
       passwordSignUpEnabled: settings.passwordSignUpEnabled,
+      emailOtpSignInEnabled: settings.emailOtpSignInEnabled,
       magicLinkSignInEnabled: settings.magicLinkSignInEnabled,
       magicLinkSignUpEnabled: settings.magicLinkSignUpEnabled,
       githubSignInEnabled: settings.githubSignInEnabled,

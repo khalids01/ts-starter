@@ -143,3 +143,9 @@ ts-starter/
 - `bun run check-types`: Check TypeScript types across all apps
 - `bun run db:push`: Push schema changes to database
 - `bun run db:studio`: Open database studio UI
+
+## Owner access and email-code login
+
+Set `OWNER_EMAIL` in `apps/server/.env`, then run `bun make-owner` to promote that user or create a passwordless owner if the email does not exist. Sign in at `/login` using **Email code**. Public sign-up never grants owner access, and browser owner setup has been removed.
+
+Email-code login requires the `AuthSettings.emailOtpSignInEnabled` field from the Prisma schema to exist in your database. Apply that change through your migration workflow before starting the app. See [owner provisioning and email-code login](docs/owner-and-email-code-login.md) for the command behavior, SMTP requirements and testing limits.

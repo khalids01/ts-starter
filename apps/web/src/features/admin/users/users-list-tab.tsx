@@ -81,7 +81,7 @@ export function UsersListTab(props: {
                       {user.authenticationMethods?.length ? (
                         user.authenticationMethods.map((method: string) => (
                           <Badge key={method} variant="outline">
-                            {method === "magic-link" ? "Magic Link" : method}
+                            {method === "magic-link" ? "Magic Link" : method === "email-otp" ? "Email code" : method}
                           </Badge>
                         ))
                       ) : (

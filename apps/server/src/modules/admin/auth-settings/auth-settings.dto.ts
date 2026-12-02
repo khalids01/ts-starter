@@ -9,6 +9,7 @@ export const UpdateAuthSettingsDto = t.Object({
   googleSignUpEnabled: t.Boolean(),
   discordSignInEnabled: t.Boolean(),
   discordSignUpEnabled: t.Boolean(),
+  emailOtpSignInEnabled: t.Boolean(),
   magicLinkSignInEnabled: t.Boolean(),
   magicLinkSignUpEnabled: t.Boolean(),
 });

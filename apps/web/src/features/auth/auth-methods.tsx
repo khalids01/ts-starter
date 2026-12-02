@@ -9,6 +9,7 @@ import {
 export type AuthMethod =
   | "password"
   | "magic-link"
+  | "email-otp"
   | "github"
   | "google"
   | "discord";
@@ -17,6 +18,7 @@ export type AuthMode = "sign-in" | "sign-up";
 export type PublicAuthSettings = {
   passwordSignInEnabled: boolean;
   passwordSignUpEnabled: boolean;
+  emailOtpSignInEnabled: boolean;
   magicLinkSignInEnabled: boolean;
   magicLinkSignUpEnabled: boolean;
   githubSignInEnabled: boolean;
@@ -54,7 +56,7 @@ export function useLastAuthMethod() {
   useEffect(() => {
     const stored = window.localStorage.getItem(LAST_AUTH_METHOD_KEY);
     if (
-      ["password", "magic-link", "github", "google", "discord"].includes(
+      ["password", "magic-link", "email-otp", "github", "google", "discord"].includes(
         stored ?? ""
       )
     ) {
@@ -87,6 +89,7 @@ export function isAuthMethodEnabled(
   method: AuthMethod,
   mode: AuthMode
 ) {
+  if (method === "email-otp") return mode === "sign-in" && settings.emailOtpSignInEnabled;
   const suffix = mode === "sign-in" ? "SignInEnabled" : "SignUpEnabled";
   const prefix = method === "magic-link" ? "magicLink" : method;
   const key = `${prefix}${suffix}` as keyof PublicAuthSettings;

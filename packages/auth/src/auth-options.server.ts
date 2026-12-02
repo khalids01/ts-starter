@@ -13,8 +13,10 @@ import {
   passwordResetEmailTemplate,
   twoFactorCodeEmailTemplate,
   verificationEmailTemplate,
+  signInCodeEmailTemplate,
 } from "../../email/src/index.server";
 
+import { emailCodeSignIn } from "./lib/email-code-sign-in.server";
 import { authAvailability } from "./lib/auth-availability.server";
 import { defaultUserRoleOnSignup } from "./lib/default-user-role.server";
 import { recordAuthMethodOnSession } from "./lib/record-auth-method.server";
@@ -236,6 +238,13 @@ export const authOptions = {
           html: await magicLinkTemplate(url),
         });
       },
+    }),
+    emailCodeSignIn(async (email, otp) => {
+      await sendEmail({
+        to: email,
+        subject: "Your TS Starter sign-in code",
+        html: await signInCodeEmailTemplate(otp),
+      });
     }),
     twoFactor({
       issuer: "TS Starter",

@@ -17,17 +17,19 @@ type AuthSettings = {
   googleSignUpEnabled: boolean;
   discordSignInEnabled: boolean;
   discordSignUpEnabled: boolean;
+  emailOtpSignInEnabled: boolean;
   magicLinkSignInEnabled: boolean;
   magicLinkSignUpEnabled: boolean;
 };
 
 type SettingKey = keyof AuthSettings;
 
-const methods: Array<{ label: string; signIn: SettingKey; signUp: SettingKey }> = [
+const methods: Array<{ label: string; signIn: SettingKey; signUp?: SettingKey }> = [
   { label: "Password", signIn: "passwordSignInEnabled", signUp: "passwordSignUpEnabled" },
   { label: "GitHub", signIn: "githubSignInEnabled", signUp: "githubSignUpEnabled" },
   { label: "Google", signIn: "googleSignInEnabled", signUp: "googleSignUpEnabled" },
   { label: "Discord", signIn: "discordSignInEnabled", signUp: "discordSignUpEnabled" },
+  { label: "Email code", signIn: "emailOtpSignInEnabled" },
   { label: "Magic Link", signIn: "magicLinkSignInEnabled", signUp: "magicLinkSignUpEnabled" },
 ];
 
@@ -85,10 +87,10 @@ export function AuthSettingsDialog() {
                   Sign in
                   <Switch checked={settings[method.signIn]} disabled={updateMutation.isPending} onCheckedChange={(enabled) => setEnabled(method.signIn, enabled)} />
                 </label>
-                <label className="flex items-center gap-2 text-sm">
+                {method.signUp ? <label className="flex items-center gap-2 text-sm">
                   Sign up
-                  <Switch checked={settings[method.signUp]} disabled={updateMutation.isPending} onCheckedChange={(enabled) => setEnabled(method.signUp, enabled)} />
-                </label>
+                  <Switch checked={settings[method.signUp]} disabled={updateMutation.isPending} onCheckedChange={(enabled) => setEnabled(method.signUp!, enabled)} />
+                </label> : <span className="text-xs text-muted-foreground">Existing users only</span>}
               </div>
             ))}
           </div>
