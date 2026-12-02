@@ -135,7 +135,9 @@ ts-starter/
 ## Available Scripts
 
 - `bun run dev`: Start all applications in development mode
-- `bun run build`: Build all applications
+- `bun run build`: Build all applications using their app environment
+- `bun start`: Start the built applications using their app environment
+- `bun run build:e2e` / `bun run start:e2e`: Build/start with the isolated `tests/env/.env` configuration
 - `bun run dev:web`: Start only the web application
 - `bun run dev:server`: Start only the server
 - `bun run check-types`: Check TypeScript types across all apps

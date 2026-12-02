@@ -271,8 +271,8 @@ Add root scripts with these stable names during implementation:
 - `test:e2e` — complete browser suite.
 - `test:e2e:auth` — password-authentication project only.
 
-For the local E2E workflow, root `bun start` loads `tests/env/.env`; use
-`bun run start:production` for the normal production environment instead.
+For the local E2E workflow, `bun run build:e2e` and `bun run start:e2e` load
+`tests/env/.env`. Normal `bun run build` and `bun start` use the app environment.
 
 Do not make `test:e2e` silently reset a database. Reset remains a distinct, conspicuously named user-run command.
 

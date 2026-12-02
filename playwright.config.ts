@@ -5,7 +5,7 @@ const baseURL = process.env.E2E_WEB_URL ?? "http://localhost:3001";
 const authState = (key: keyof typeof TEST_USERS) => TEST_USERS[key].storageStatePath;
 const managedWebServer = process.env.E2E_MANAGED_SERVER === "true"
   ? {
-      command: "bun run build && bun start",
+      command: "bun run build:e2e && bun run start:e2e",
       url: `${baseURL}/signup`,
       reuseExistingServer: false,
       timeout: 120_000,
