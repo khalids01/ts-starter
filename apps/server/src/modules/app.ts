@@ -1,3 +1,4 @@
+import { adminAnalyticsController } from "./admin/analytics/analytics.controller";
 import Elysia from "elysia";
 import { usersController } from "./admin/users/users.controller";
 import { adminInvitationsController } from "./admin/invitations/invitations.controller";
@@ -10,8 +11,6 @@ import { shopController } from "./shop/shop.controller";
 import { polarController } from "./polar/polar.controller";
 import { rateLimitController } from "./rate-limit/rate-limit.controller";
 import { invitationsController } from "./invitations/invitations.controller";
-import { visitorsController } from "./visitors/visitors.controller";
-import { adminVisitorsController } from "./admin/visitors/visitors.controller";
 import { adminActivityController } from "./admin/activity/activity.controller";
 import { adminWebhooksController } from "./admin/webhooks/webhooks.controller";
 import { rolesController } from "./admin/roles/roles.controller";
@@ -39,9 +38,8 @@ export const app = new Elysia()
   .use(authSettingsController)
   .use(adminInvitationsController)
   .use(metadataController)
+  .use(adminAnalyticsController)
   .use(rateLimitController)
-  .use(visitorsController)
-  .use(adminVisitorsController)
   .use(adminActivityController)
   .use(adminWebhooksController)
   .use(adminCatalogController)

@@ -1621,3 +1621,33 @@ Delivered `docs/tutorials/01-product-to-completed-order/tutorial-product-to-comp
 User authorized removing browser owner setup and adding email OTP login alongside existing methods. The command defaults to OWNER_EMAIL from apps/server/.env, promotes an existing user or creates a passwordless owner, preserves existing profile/verification/status and refuses disabled accounts. Public signup retains the ordinary-user role. Owner setup routes, services, guards and environment flags were removed. Email-code sign-in uses Better Auth's existing-account-only plugin with hashed, expiring, single-use codes, attempt/request limits, a resend UI and a server-enforced admin switch. Existing password, social, magic-link and second-factor flows are retained.
 
 Exact schema prerequisite: AuthSettings.emailOtpSignInEnabled Boolean @default(true). The user explicitly instructed: “u only change prisma schema, i will handle the migration”. Only schema/client changes were made; migration SQL, migration application and database access are outside this authorization. Apply this field before starting the updated app; generated client code does not provision it. Live mail delivery, real owner provisioning and database/browser acceptance remain pending after that prerequisite. The command help is safe to run without provisioning an owner. Details and verification are documented in docs/owner-and-email-code-login.md. Analytics replacement remains a separate task.
+
+## PostHog visitor replacement (2026-12-04)
+
+User authorization: “wait wait,first commit then do that also if possible i want to
+see the posthog anlytics things and all things from posthob that we need in our
+admin dashboard”. Frontend integration committed first as `91c6c57`.
+
+Implemented separately from the numbered readiness steps: legacy visitor tracker,
+Redis flush worker, public/admin visitor controllers, Visitors UI, query keys and
+obsolete service/runtime tests removed. Historical Prisma tables/migrations remain
+without application writers; no database access, migrations or services were run.
+Order/revenue/inventory reports and admin audit history remain.
+
+Added Admin → Analytics, guarded by existing admin access + metadata-read
+permissions, and a private server proxy for one configured PostHog saved Endpoint.
+Reports include visitors/pageviews/sessions, daily counts, top pages, referring
+domains and shopping/error counts. Detailed errors/funnels/replays open privately
+in PostHog. No public embeds or browser read keys. Five-minute caching, in-flight
+deduplication, provider timeout, generic errors and aggregate response validation.
+
+Verification: 30 isolated frontend tests passed; 11 focused analytics/RBAC tests
+passed; API TypeScript check and API/web builds passed. Standalone web TypeScript
+still reports existing server-alias/UI errors; the analytics controller's inferred
+context also inherits that unresolved server-alias chain in this configuration.
+API's own type check passes. No live PostHog requests, browser verification or
+SQL endpoint execution performed. User confirmed reporting credentials are not
+configured and requested setup instructions. `docs/posthog-admin.md` contains the
+saved endpoint SQL and exact server configuration. API error instrumentation,
+source map release setup and runtime acceptance remain pending. This follow-up
+has not been committed or pushed; unrelated tutorial ledger changes preserved.

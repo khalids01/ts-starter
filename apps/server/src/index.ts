@@ -7,7 +7,6 @@ import { Elysia } from "elysia";
 import { app } from "./modules/app";
 import { openapi } from "@elysiajs/openapi";
 import { enforceRateLimit } from "./modules/rate-limit/rate-limit.service";
-import { startVisitorFlushWorker, stopVisitorFlushWorker } from "./modules/visitors/visitors.service";
 import { securityHeadersPlugin } from "./plugins/security-headers";
 import { cookieRequestOriginPlugin } from "./plugins/cookie-request-origin";
 import { e2eRuntimeConfig, brandKey } from "@config";
@@ -35,7 +34,6 @@ const docsPlugin =
 
 await connectRedis();
 console.log("Redis is ready");
-startVisitorFlushWorker();
 startCourierDispatchWorker();
 startCourierTrackingWorker();
 
@@ -92,7 +90,7 @@ async function shutdown() {
   try {
     await Promise.all([
       server.server?.stop(false),
-      stopCourierDispatchWorker(), stopCourierTrackingWorker(), stopVisitorFlushWorker(),
+      stopCourierDispatchWorker(), stopCourierTrackingWorker(),
     ]);
     await prisma.$disconnect();
     await disconnectRedis();

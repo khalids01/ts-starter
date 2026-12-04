@@ -167,13 +167,6 @@ export function canShowRateLimitsNav(session: ClientSession | null | undefined) 
   );
 }
 
-export function canShowVisitorsNav(session: ClientSession | null | undefined) {
-  return (
-    isPlatformOwner(session) ||
-    sessionHasPermission(session?.permissions ?? [], Permissions.AdminVisitorsRead)
-  );
-}
-
 export function canShowActivityNav(session: ClientSession | null | undefined) {
   return (
     isPlatformOwner(session) ||
@@ -226,4 +219,8 @@ export function canShowStoreSettingsNav(session: ClientSession | null | undefine
 
 export function canShowCustomersNav(session: ClientSession | null | undefined) {
   return canShowAdminNavItem(session, { permissionPrefix: "admin.customers." });
+}
+
+export function canShowAnalyticsNav(session: ClientSession | null | undefined) {
+  return isPlatformOwner(session) || sessionHasPermission(session?.permissions ?? [], Permissions.AdminMetadataRead);
 }

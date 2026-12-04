@@ -50,7 +50,7 @@ function adminPath(index) {
   return ["/admin/orders?page=1&limit=20", `/admin/orders/${fixture.orderIds[p % fixture.orderIds.length]}`,
     "/admin/customers?page=1&limit=20", `/admin/customers/${fixture.customerIds[p % fixture.customerIds.length]}`,
     "/admin/products?page=1&limit=20", `/admin/products/${fixture.productIds[p % fixture.productIds.length]}`,
-    "/admin/inventory/stocks?page=1&limit=20", "/admin/inventory/movements?page=1&limit=20", "/admin/visitors?page=1&limit=20", "/admin/activity?page=1&limit=20"][index % 10];
+    "/admin/inventory/stocks?page=1&limit=20", "/admin/inventory/movements?page=1&limit=20", "/admin/metadata/overview", "/admin/activity?page=1&limit=20"][index % 10];
 }
 function publicRead(index) {
   const response = http.get(fixture.target + browsePath(index), { ...params, tags: { operation: "catalog" } });

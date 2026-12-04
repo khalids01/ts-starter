@@ -25,9 +25,10 @@ and consent settings before enabling it. These controls do not replace a review 
 custom errors or private routes. Upload source maps with deployment-specific release
 configuration before relying on readable production exception stacks.
 
-The old frontend visitor tracker is disconnected. Backend visitor routes, worker,
-stored history and admin Visitors screen remain for the separate backend cleanup.
-There is no PostHog report embedded in our admin yet.
+The old frontend visitor tracker is disconnected. The legacy visitor API, worker and admin Visitors screen have been removed.
+Historical database tables are retained without new writes.
+The admin Analytics page reads aggregates through a private server proxy;
+see `docs/posthog-admin.md` for configuration.
 
 ## Verification
 

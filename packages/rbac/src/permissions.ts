@@ -12,7 +12,6 @@ export const Permissions = {
 
   AdminInvitationsManage: "admin.invitations.manage",
   AdminActivityRead: "admin.activity.read",
-  AdminVisitorsRead: "admin.visitors.read",
   AdminMetadataRead: "admin.metadata.read",
   AdminWebhooksRead: "admin.webhooks.read",
   AdminRateLimitManage: "admin.rate_limit.manage",

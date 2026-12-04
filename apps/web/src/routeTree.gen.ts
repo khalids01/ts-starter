@@ -41,6 +41,7 @@ import { Route as PublicTermsRouteImport } from './routes/_public/terms'
 import { Route as PublicTrackOrderRouteImport } from './routes/_public/track-order'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminActivityRouteImport } from './routes/admin/activity'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
 import { Route as AdminCatalogRouteImport } from './routes/admin/catalog'
 import { Route as AdminCouriersRouteImport } from './routes/admin/couriers'
 import { Route as AdminCustomersRouteImport } from './routes/admin/customers'
@@ -58,7 +59,6 @@ import { Route as AdminShippingRouteImport } from './routes/admin/shipping'
 import { Route as AdminStoreSettingsRouteImport } from './routes/admin/store-settings'
 import { Route as AdminTutorialsRouteImport } from './routes/admin/tutorials'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
-import { Route as AdminVisitorsRouteImport } from './routes/admin/visitors'
 import { Route as AdminWebhooksRouteImport } from './routes/admin/webhooks'
 import { Route as PaymentSuccessRouteImport } from './routes/payment/success'
 import { Route as ProtectedOrdersIndexRouteImport } from './routes/_protected/orders/index'
@@ -240,6 +240,11 @@ const AdminActivityRoute = AdminActivityRouteImport.update({
   path: '/activity',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCatalogRoute = AdminCatalogRouteImport.update({
   id: '/catalog',
   path: '/catalog',
@@ -323,11 +328,6 @@ const AdminTutorialsRoute = AdminTutorialsRouteImport.update({
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminVisitorsRoute = AdminVisitorsRouteImport.update({
-  id: '/visitors',
-  path: '/visitors',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminWebhooksRoute = AdminWebhooksRouteImport.update({
@@ -481,6 +481,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof PublicTermsRoute
   '/track-order': typeof PublicTrackOrderRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/catalog': typeof AdminCatalogRoute
   '/admin/couriers': typeof AdminCouriersRouteWithChildren
   '/admin/customers': typeof AdminCustomersRouteWithChildren
@@ -498,7 +499,6 @@ export interface FileRoutesByFullPath {
   '/admin/store-settings': typeof AdminStoreSettingsRoute
   '/admin/tutorials': typeof AdminTutorialsRoute
   '/admin/users': typeof AdminUsersRoute
-  '/admin/visitors': typeof AdminVisitorsRoute
   '/admin/webhooks': typeof AdminWebhooksRoute
   '/payment/success': typeof PaymentSuccessRoute
   '/admin/': typeof AdminIndexRoute
@@ -550,6 +550,7 @@ export interface FileRoutesByTo {
   '/terms': typeof PublicTermsRoute
   '/track-order': typeof PublicTrackOrderRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/catalog': typeof AdminCatalogRoute
   '/admin/discounts': typeof AdminDiscountsRoute
   '/admin/feedback': typeof AdminFeedbackRoute
@@ -563,7 +564,6 @@ export interface FileRoutesByTo {
   '/admin/store-settings': typeof AdminStoreSettingsRoute
   '/admin/tutorials': typeof AdminTutorialsRoute
   '/admin/users': typeof AdminUsersRoute
-  '/admin/visitors': typeof AdminVisitorsRoute
   '/admin/webhooks': typeof AdminWebhooksRoute
   '/payment/success': typeof PaymentSuccessRoute
   '/admin': typeof AdminIndexRoute
@@ -621,6 +621,7 @@ export interface FileRoutesById {
   '/_public/terms': typeof PublicTermsRoute
   '/_public/track-order': typeof PublicTrackOrderRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/catalog': typeof AdminCatalogRoute
   '/admin/couriers': typeof AdminCouriersRouteWithChildren
   '/admin/customers': typeof AdminCustomersRouteWithChildren
@@ -638,7 +639,6 @@ export interface FileRoutesById {
   '/admin/store-settings': typeof AdminStoreSettingsRoute
   '/admin/tutorials': typeof AdminTutorialsRoute
   '/admin/users': typeof AdminUsersRoute
-  '/admin/visitors': typeof AdminVisitorsRoute
   '/admin/webhooks': typeof AdminWebhooksRoute
   '/payment/success': typeof PaymentSuccessRoute
   '/_public/': typeof PublicIndexRoute
@@ -696,6 +696,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track-order'
     | '/admin/activity'
+    | '/admin/analytics'
     | '/admin/catalog'
     | '/admin/couriers'
     | '/admin/customers'
@@ -713,7 +714,6 @@ export interface FileRouteTypes {
     | '/admin/store-settings'
     | '/admin/tutorials'
     | '/admin/users'
-    | '/admin/visitors'
     | '/admin/webhooks'
     | '/payment/success'
     | '/admin/'
@@ -765,6 +765,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track-order'
     | '/admin/activity'
+    | '/admin/analytics'
     | '/admin/catalog'
     | '/admin/discounts'
     | '/admin/feedback'
@@ -778,7 +779,6 @@ export interface FileRouteTypes {
     | '/admin/store-settings'
     | '/admin/tutorials'
     | '/admin/users'
-    | '/admin/visitors'
     | '/admin/webhooks'
     | '/payment/success'
     | '/admin'
@@ -835,6 +835,7 @@ export interface FileRouteTypes {
     | '/_public/terms'
     | '/_public/track-order'
     | '/admin/activity'
+    | '/admin/analytics'
     | '/admin/catalog'
     | '/admin/couriers'
     | '/admin/customers'
@@ -852,7 +853,6 @@ export interface FileRouteTypes {
     | '/admin/store-settings'
     | '/admin/tutorials'
     | '/admin/users'
-    | '/admin/visitors'
     | '/admin/webhooks'
     | '/payment/success'
     | '/_public/'
@@ -1118,6 +1118,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminActivityRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/catalog': {
       id: '/admin/catalog'
       path: '/catalog'
@@ -1235,13 +1242,6 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/admin/users'
       preLoaderRoute: typeof AdminUsersRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/visitors': {
-      id: '/admin/visitors'
-      path: '/visitors'
-      fullPath: '/admin/visitors'
-      preLoaderRoute: typeof AdminVisitorsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/webhooks': {
@@ -1593,6 +1593,7 @@ const AdminRolesRouteWithChildren = AdminRolesRoute._addFileChildren(
 
 interface AdminRouteChildren {
   AdminActivityRoute: typeof AdminActivityRoute
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminCatalogRoute: typeof AdminCatalogRoute
   AdminCouriersRoute: typeof AdminCouriersRouteWithChildren
   AdminCustomersRoute: typeof AdminCustomersRouteWithChildren
@@ -1610,13 +1611,13 @@ interface AdminRouteChildren {
   AdminStoreSettingsRoute: typeof AdminStoreSettingsRoute
   AdminTutorialsRoute: typeof AdminTutorialsRoute
   AdminUsersRoute: typeof AdminUsersRoute
-  AdminVisitorsRoute: typeof AdminVisitorsRoute
   AdminWebhooksRoute: typeof AdminWebhooksRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminActivityRoute: AdminActivityRoute,
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminCatalogRoute: AdminCatalogRoute,
   AdminCouriersRoute: AdminCouriersRouteWithChildren,
   AdminCustomersRoute: AdminCustomersRouteWithChildren,
@@ -1634,7 +1635,6 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminStoreSettingsRoute: AdminStoreSettingsRoute,
   AdminTutorialsRoute: AdminTutorialsRoute,
   AdminUsersRoute: AdminUsersRoute,
-  AdminVisitorsRoute: AdminVisitorsRoute,
   AdminWebhooksRoute: AdminWebhooksRoute,
   AdminIndexRoute: AdminIndexRoute,
 }

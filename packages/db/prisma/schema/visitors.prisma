@@ -1,3 +1,5 @@
+// Legacy visitor history only; tracking replaced by PostHog.
+// Retained to avoid deleting historical data; removal requires a separate user migration.
 model VisitorIdentity {
   id          String   @id @default(cuid())
   visitorId   String   @unique

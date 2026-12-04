@@ -62,11 +62,11 @@ import { NotificationBell } from "@/components/core/notification-bell";
 import Logo from "@/components/core/logo";
 import {
   canShowActivityNav,
+  canShowAnalyticsNav,
   canShowFeedbackNav,
   canShowRateLimitsNav,
   canShowRolesNav,
   canShowUsersNav,
-  canShowVisitorsNav,
   canShowWebhooksNav,
   canShowCatalogNav,
   canShowProductsNav,
@@ -170,7 +170,7 @@ function getAdminNavigation(session: ClientSession | null | undefined) {
       title: "Analytics",
       icon: ChartNoAxesColumn,
       items: [
-        { title: "Visitors", icon: Activity, url: "/admin/visitors", show: canShowVisitorsNav(session) },
+        { title: "Analytics", icon: Activity, url: "/admin/analytics", show: canShowAnalyticsNav(session) },
       ],
     },
     {

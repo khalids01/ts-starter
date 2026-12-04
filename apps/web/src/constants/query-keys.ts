@@ -23,22 +23,6 @@ export const queryKeys = {
         eventType: string;
       }) => ["admin-webhooks", params] as const,
     },
-    visitors: {
-      overview: (params: {
-        dateFrom: string;
-        dateTo: string;
-        segment: "humans" | "bots" | "all";
-        type: "all" | "new" | "returning";
-      }) => ["admin-visitors-overview", params] as const,
-      list: (params: {
-        dateFrom: string;
-        dateTo: string;
-        segment: "humans" | "bots" | "all";
-        type: "all" | "new" | "returning";
-        page: number;
-        limit: number;
-      }) => ["admin-visitors-list", params] as const,
-    },
     roles: {
       all: () => ["admin-roles"] as const,
       list: () => [...queryKeys.admin.roles.all(), "list"] as const,
