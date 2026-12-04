@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useRef,
   type ReactNode,
 } from "react";
@@ -10,6 +11,7 @@ import {
   type ClientSessionResult,
 } from "@auth/shared";
 import { authClient } from "@/lib/auth-client";
+import { useAnalytics } from "@/providers/analytics-provider";
 
 type SessionContextValue = {
   session: ClientSessionResult;
@@ -28,6 +30,7 @@ export function SessionProvider({
   initialSession: ClientSessionResult;
 }) {
   const liveSession = authClient.useSession();
+  const posthog = useAnalytics();
   const lastResolvedSession = useRef(initialSession);
   const normalizedSession = toClientSession(
     liveSession.data as AuthClientSession | null | undefined,
@@ -41,6 +44,30 @@ export function SessionProvider({
     liveSession.isPending || liveSession.error
       ? lastResolvedSession.current
       : normalizedSession;
+
+  useEffect(() => {
+    const user = session?.user;
+    const userId =
+      typeof user?.id === "string" && user.id.trim() ? user.id.trim() : null;
+
+    if (!posthog) return;
+    const previousUserId = posthog.get_property("$user_id");
+    if (previousUserId && previousUserId !== userId) posthog.reset();
+    if (!userId || !user) return;
+
+    posthog.identify(userId, {
+      role: session.primaryRoleSlug,
+      ...(typeof user.email === "string" && user.email.trim()
+        ? { email: user.email.trim() }
+        : {}),
+      ...(typeof user.name === "string" && user.name.trim()
+        ? { name: user.name.trim() }
+        : {}),
+      ...(typeof user.plan === "string" && user.plan.trim()
+        ? { plan: user.plan.trim() }
+        : {}),
+    });
+  }, [posthog, session]);
 
   return (
     <SessionContext.Provider

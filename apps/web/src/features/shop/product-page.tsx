@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useAnalytics } from "@/providers/analytics-provider";
 import { ArrowLeft, Heart, PackageCheck, ShoppingCart, Check, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { queryKeys } from "@/constants/query-keys";
@@ -25,6 +26,7 @@ import {
 } from "./saved-items-store";
 
 export function ShopProductPage(props: { slug: string; initialData?: ShopProduct }) {
+  const posthog = useAnalytics();
   const openCart = useCartSheetStore((state) => state.openCart);
   const addItem = useCartStore((state) => state.addItem);
   const productQuery = useQuery({
@@ -58,8 +60,27 @@ export function ShopProductPage(props: { slug: string; initialData?: ShopProduct
       return;
     }
     addItem({ product, variant });
+    if (posthog) {
+      posthog.capture("product_added_to_cart", {
+        product_slug: product.slug,
+        variant_id: variant.id,
+        fulfillment_kind: product.fulfillmentKind,
+      });
+    }
     toast.success("Added to cart");
     openCart();
+  };
+
+  const handleSavedToggle = () => {
+    if (!product) return;
+
+    toggleSaved(savedProductFromProduct(product));
+    if (!isSaved && posthog) {
+      posthog.capture("product_saved", {
+        product_slug: product.slug,
+        fulfillment_kind: product.fulfillmentKind,
+      });
+    }
   };
 
   return (
@@ -103,7 +124,7 @@ export function ShopProductPage(props: { slug: string; initialData?: ShopProduct
                     variant="outline"
                     aria-pressed={isSaved}
                     className="shrink-0 rounded-full"
-                    onClick={() => toggleSaved(savedProductFromProduct(product))}
+                    onClick={handleSavedToggle}
                   >
                     <Heart className={cn("size-4", isSaved ? "fill-rose-500 text-rose-500" : "")} />
                     <span className="sr-only">{isSaved ? "Remove from saved" : "Save product"}</span>

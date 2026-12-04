@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useAnalytics } from "@/providers/analytics-provider";
 import type { ReactNode } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { Img } from "@/components/core/img";
@@ -20,9 +21,19 @@ import { PublicShopFooter } from "@/components/public-footer";
 import { useCart, useCartStore } from "./store";
 
 export function CartPage() {
+  const posthog = useAnalytics();
   const cart = useCart();
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
+  const handleCheckout = () => {
+    if (!posthog) return;
+
+    posthog.capture("checkout_started", {
+      cart_item_count: cart.items.length,
+      currency: cart.currency,
+      subtotal_amount: Number(cart.subtotalAmount),
+    });
+  };
 
   return (
     <PublicShopShell footer={<PublicShopFooter />}>
@@ -77,7 +88,7 @@ export function CartPage() {
                 ))}
               </div>
             </div>
-            <CartSummary cart={cart} />
+            <CartSummary cart={cart} onCheckout={handleCheckout} />
           </section>
         )}
       </main>
@@ -205,7 +216,7 @@ function QuantityControl(props: {
   );
 }
 
-function CartSummary(props: { cart: ShopCart }) {
+function CartSummary(props: { cart: ShopCart; onCheckout: () => void }) {
   return (
     <aside className="h-fit space-y-4 rounded-2xl border bg-card p-4 lg:sticky lg:top-28">
       <h2 className="font-medium">Summary</h2>
@@ -214,7 +225,7 @@ function CartSummary(props: { cart: ShopCart }) {
       <div className="border-t pt-3">
         <SummaryRow label="Item subtotal" value={props.cart.subtotalAmount} currency={props.cart.currency} strong />
       </div>
-      <Link to="/checkout" className={buttonVariants({ className: "min-h-12 w-full rounded-full" })}>
+      <Link to="/checkout" onClick={props.onCheckout} className={buttonVariants({ className: "min-h-12 w-full rounded-full" })}>
         Checkout
       </Link>
     </aside>

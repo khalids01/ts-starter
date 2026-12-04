@@ -10,9 +10,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { TanstackQueryProvider } from "@/providers/tanstack-query";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { getRootSession } from "@/features/user/lib/get-root-session";
-import { VisitorTracker } from "@/features/visitors/visitor-tracker";
 import { SessionProvider } from "@/providers/session-provider";
 import type { ClientSessionResult } from "@auth/client";
+import { AnalyticsProvider } from "@/providers/analytics-provider";
 
 export interface RouterAppContext {
   session?: ClientSessionResult;
@@ -50,6 +50,17 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
 function RootDocument() {
   const { session } = Route.useLoaderData();
+  const app = (
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <SessionProvider initialSession={session}>
+        <TanstackQueryProvider>
+          <Outlet />
+        </TanstackQueryProvider>
+      </SessionProvider>
+      <Toaster richColors position="top-center" />
+    </ThemeProvider>
+  );
+
   return (
     <html
       lang={brandConfig.commerce.defaultLocale}
@@ -60,15 +71,7 @@ function RootDocument() {
         <HeadContent />
       </head>
       <body>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <SessionProvider initialSession={session}>
-            <TanstackQueryProvider>
-              <Outlet />
-            </TanstackQueryProvider>
-          </SessionProvider>
-          <VisitorTracker />
-          <Toaster richColors position="top-center" />
-        </ThemeProvider>
+        <AnalyticsProvider>{app}</AnalyticsProvider>
         <Scripts />
       </body>
     </html>

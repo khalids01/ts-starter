@@ -2,6 +2,7 @@ import { Img } from "@/components/core/img";
 import { useId, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useAnalytics } from "@/providers/analytics-provider";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +58,7 @@ type AppliedDiscount = {
 };
 
 export function CheckoutPage() {
+  const posthog = useAnalytics();
   const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);
   const [appliedDiscount, setAppliedDiscount] = useState<AppliedDiscount | null>(null);
@@ -116,6 +118,12 @@ export function CheckoutPage() {
       return data as Omit<AppliedDiscount, "sourceSubtotal">;
     },
     onSuccess: (result) => {
+      if (posthog) {
+        posthog.capture("discount_applied", {
+          currency: cart.currency,
+          discount_amount: Number(result.amount),
+        });
+      }
       setAppliedDiscount({ ...result, sourceSubtotal: cart.subtotalAmount });
       setForm((current) => ({ ...current, discountCode: result.code }));
       toast.success("Discount applied");
@@ -155,12 +163,25 @@ export function CheckoutPage() {
       return data as CheckoutResult;
     },
     onSuccess: (result) => {
+      if (posthog) {
+        posthog.capture("order_placed", {
+          cart_item_count: cart.items.length,
+          currency: cart.currency,
+          subtotal_amount: Number(cart.subtotalAmount),
+          payment_method: "cash_on_delivery",
+          has_discount: Boolean(activeDiscount),
+        });
+      }
       toast.success("Order placed");
       try { sessionStorage.setItem(`checkout-receipt:${result.orderId}`, JSON.stringify(result)); } catch {}
       clearCart();
       void navigate({ to: "/checkout/success/$orderId", params: { orderId: result.orderId } });
     },
-    onError: (error) => toast.error(error instanceof Error ? error.message : "Failed to place order"),
+    onError: (error) => {
+      posthog?.capture("checkout_failed", { payment_method: "cash_on_delivery" });
+      posthog?.captureException(new Error("Checkout request failed"));
+      toast.error(error instanceof Error ? error.message : "Failed to place order");
+    },
   });
 
   const canSubmit =

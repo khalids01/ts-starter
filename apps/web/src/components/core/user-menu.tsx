@@ -18,10 +18,12 @@ import { cn } from "@/lib/utils";
 import { Permissions } from "@rbac";
 import { sessionHasPermission } from "@/features/user/lib/session-permissions";
 import { toast } from "sonner";
+import { useAnalytics } from "@/providers/analytics-provider";
 
 export default function UserMenu() {
   const navigate = useNavigate();
   const router = useRouter();
+  const posthog = useAnalytics();
   const { session } = useSession();
 
   if (!session) {
@@ -61,6 +63,9 @@ export default function UserMenu() {
         authClient.signOut({
           fetchOptions: {
             onSuccess: async () => {
+              if (posthog) {
+                posthog.reset();
+              }
               await navigate({
                 to: "/",
               });

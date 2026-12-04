@@ -1,3 +1,4 @@
+import { useAnalytics } from "@/providers/analytics-provider";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
@@ -49,6 +50,7 @@ export function CartTriggerButton(props: {
 }
 
 export function CartSheet() {
+  const posthog = useAnalytics();
   const open = useCartSheetStore((state) => state.open);
   const setOpen = useCartSheetStore((state) => state.setOpen);
   const closeCart = useCartSheetStore((state) => state.closeCart);
@@ -110,7 +112,14 @@ export function CartSheet() {
               >
                 Full cart
               </Link>
-              <Link to="/checkout" className={buttonVariants()} onClick={closeCart}>
+              <Link to="/checkout" className={buttonVariants()} onClick={() => {
+                posthog?.capture("checkout_started", {
+                  cart_item_count: cart.items.length,
+                  currency: cart.currency,
+                  subtotal_amount: Number(cart.subtotalAmount),
+                });
+                closeCart();
+              }}>
                 Checkout
               </Link>
             </div>

@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import {
   getRequestHeaders,
   setResponseHeader,
@@ -31,7 +31,7 @@ export const getRootSession = createServerFn({ method: "GET" }).handler(
   },
 );
 
-export async function getRootSessionForHeaders(
+export const getRootSessionForHeaders = createServerOnlyFn(async function getRootSessionForHeaders(
   headers: Headers,
   onSetCookie?: (cookies: string[]) => void,
 ): Promise<ClientSessionResult> {
@@ -47,8 +47,17 @@ export async function getRootSessionForHeaders(
     requestHeaders.set("authorization", authorization);
   }
 
-  return fetchRootSession(requestHeaders, onSetCookie);
-}
+  const { trackServerSession } = await import("@/lib/posthog-server");
+  let session: ClientSessionResult;
+  try {
+    session = await fetchRootSession(requestHeaders, onSetCookie);
+  } catch (error) {
+    await trackServerSession(headers, undefined, true);
+    throw error;
+  }
+  if (session?.user.id) await trackServerSession(headers, session.user.id);
+  return session;
+});
 
 async function fetchRootSession(
   requestHeaders: Headers,
